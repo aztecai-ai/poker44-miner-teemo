@@ -1,0 +1,29 @@
+# Ignore trained model artefacts (declared private in manifest)
+*.pkl
+*.pt
+*.pth
+*.joblib
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Data
+data/
+*.parquet
+*.csv
+*.jsonl
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Local secrets — never commit
+.env
+*.env
+credentials*
+*.key
