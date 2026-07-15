@@ -17,35 +17,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from predictor import Ensemble  # noqa: E402
+from manifest_contract import MANIFEST_DEFAULTS  # noqa: E402
 from poker44.validator.synapse import DetectionSynapse  # noqa: E402
 from poker44.utils.model_manifest import (  # noqa: E402
     build_local_model_manifest,
     evaluate_manifest_compliance,
     manifest_digest,
 )
-
-MANIFEST_DEFAULTS = {
-    "model_name": "aztecai-poker44-detector",
-    "model_version": "0.1.0",
-    "framework": "gradient-boosted-trees",
-    "license": "MIT",
-    "repo_url": "https://github.com/aztecai-ai/poker44-miner-teemo",
-    "notes": "Bot-detection classifier trained on the public Poker44 benchmark.",
-    "open_source": True,
-    "inference_mode": "remote",
-    "training_data_statement": (
-        "Trained exclusively on the public Poker44 benchmark "
-        "(api.poker44.net/api/v1/benchmark), split by sourceDate."
-    ),
-    "training_data_sources": ["https://api.poker44.net/api/v1/benchmark"],
-    "private_data_attestation": "No training on validator-only evaluation data.",
-    "private_artefacts": [
-        "Feature extraction modules (private, run on-axon)",
-        "Predictor / ensemble wrapper (private, run on-axon)",
-        "Trained model artefact bot_detector.pkl (private, run on-axon)",
-    ],
-}
-
 
 def parse_args():
     p = argparse.ArgumentParser()
@@ -87,7 +65,7 @@ class Miner:
         repo_root = HERE.parent
         self.model_manifest = build_local_model_manifest(
             repo_root=repo_root,
-            implementation_files=[HERE / "poker44_miner_lite.py"],
+            implementation_files=[HERE / "manifest_contract.py"],
             defaults=MANIFEST_DEFAULTS,
         )
         self.manifest_compliance = evaluate_manifest_compliance(self.model_manifest)

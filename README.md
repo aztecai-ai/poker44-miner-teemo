@@ -1,47 +1,32 @@
 # poker44-miner-teemo
 
-Public reference for an [AztecAI](https://github.com/aztecai-ai) miner running on
-**Bittensor Subnet 126 (Poker44)**.
+Public, auditable model-manifest contract for an AztecAI miner on Bittensor
+Subnet 126 (Poker44).
 
-This repository is published to satisfy the Poker44 model-manifest transparency
-policy. It contains the axon runtime that receives `DetectionSynapse` requests
-from validators and returns per-chunk risk scores. Feature engineering, model
-weights and training pipeline are kept as **private artefacts** — they are
-declared as such in the miner's model manifest.
+## Manifest contract
 
-## Inference contract
+[`neurons/manifest_contract.py`](neurons/manifest_contract.py) is the public
+source of the defaults used to build the served model manifest. The public and
+production-staged runners hash that contract file as the manifest
+implementation, so its identity can be audited against this repository.
 
-- **Input** — `DetectionSynapse.chunks`: `list[list[dict]]`. Each inner list is a
-  sub-batch of poker hands following the Poker44 public benchmark payload
-  schema (`metadata`, `players`, `streets`, `actions`, `outcome`).
-- **Output** — `synapse.risk_scores`: `list[float]` in `[0, 1]`, one per
-  sub-batch (probability that the batch was bot-generated). The miner also
-  populates `synapse.predictions` (`list[bool]`, threshold 0.5) and
-  `synapse.model_manifest`.
+The contract identifies `aztecai-poker44-detector` version `0.9.0-v9`, declares
+remote inference and public benchmark-only training data, and attests that no
+validator-only evaluation data was used for training. The model artifact hash
+is reported through `artifact_sha256`.
 
-## Public runtime
+The runtime implementation, feature processing, training implementation, and
+model weights remain private. They are not represented as public source merely
+because the manifest contract is open source.
 
-```
-neurons/
-  poker44_miner_lite.py    # Axon entry point (bt.Axon + forward hook + manifest)
-```
+`repo_commit` is not hardcoded in the contract. Production supplies it through
+the deployment environment.
 
-## Private artefacts (declared in manifest)
+## Public runner
 
-The following files are used at runtime on the axon but are **not** published in
-this repository. Their presence, purpose and training-data provenance are
-declared in `MANIFEST_DEFAULTS.private_artefacts` of the miner manifest and are
-verifiable against the running axon.
-
-- Feature extraction modules
-- Predictor / ensemble wrapper
-- Trained model artefact (`bot_detector.pkl`)
-
-## Training data statement
-
-Public Poker44 benchmark only, retrieved via
-`GET https://api.poker44.net/api/v1/benchmark/chunks?sourceDate=YYYY-MM-DD`.
-No validator-only evaluation data is used at training time.
+`neurons/poker44_miner_lite.py` is a minimal public runner demonstrating the
+request, response, and served-manifest behavior. It does not publish the private
+runtime or model artifact.
 
 ## License
 
